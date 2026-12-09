@@ -68,3 +68,37 @@ def test_keluaran_model_tidak_valid_502(monkeypatch):
     assert respons.status_code == 502
 
 
+def test_saran_kategori_web():
+    respons = client.post(
+        "/item/saran-kategori",
+        json={"judul": "Website Portofolio", "teknologi": "React dan FastAPI", "deskripsi": ""},
+    )
+    assert respons.status_code == 200
+    data = respons.json()
+    assert data["kategori"] == "Web"
+    assert data["keyakinan"] >= 0.6
+    assert data["label"] == "Dibuat AI"
+
+
+def test_saran_kategori_keyakinan_rendah():
+    respons = client.post(
+        "/item/saran-kategori",
+        json={"judul": "Proyek Baru", "teknologi": "Lainnya", "deskripsi": ""},
+    )
+    assert respons.status_code == 200
+    assert respons.json()["keyakinan"] < 0.6
+
+
+def test_pembatas_permintaan_429(monkeypatch):
+    monkeypatch.setenv("RATE_LIMIT_PER_MINUTE", "2")
+    assert client.post("/ringkas", json={"teks": PENGUMUMAN}).status_code == 200
+    assert client.post("/ringkas", json={"teks": PENGUMUMAN}).status_code == 200
+    assert client.post("/ringkas", json={"teks": PENGUMUMAN}).status_code == 429
+
+
+def test_umpan_balik_disimpan():
+    respons = client.post(
+        "/umpan-balik", json={"berguna": True, "konteks": "ringkasan"}
+    )
+    assert respons.status_code == 201
+    assert respons.json()["berguna"] is True
