@@ -19,3 +19,9 @@ mencocokkan kata kunci serta menyaring berdasarkan kategori dan tahun yang
 dipilih pengguna. Hasilnya harus pasti dan mudah dijelaskan, sehingga model
 machine learning tidak memberi keuntungan yang sebanding dengan risikonya.
 
+## Keyakinan model rendah
+
+Bila keyakinan di bawah 60%, aplikasi menampilkan peringatan bahwa saran AI
+belum pasti. Kategori tetap dapat diubah melalui pilihan manual, dan pengguna
+diminta memeriksanya sebelum menyimpan. Saran tidak disimpan otomatis sebagai
+keputusan akhir.
