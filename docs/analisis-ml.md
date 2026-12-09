@@ -7,6 +7,10 @@ ditulis bebas oleh pengguna. Model dapat memahami hubungan kata seperti
 "React", "FastAPI", "Android", atau "Figma" dengan kategori Web, Aplikasi,
 atau Desain, termasuk ketika susunan katanya tidak selalu sama.
 
+- Jenis tugas: klasifikasi teks multikelas.
+- Masukan: judul proyek, teknologi, dan deskripsi singkat bila ada.
+- Keluaran: kategori `Web`, `Aplikasi`, atau `Desain`, nilai keyakinan
+  0 sampai 1, dan alasan singkat.
 
 ## Fitur yang cukup dengan aturan biasa
 
