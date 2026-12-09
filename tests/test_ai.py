@@ -1,0 +1,47 @@
+import os
+
+os.environ["DATABASE_URL"] = "sqlite:///./test_prak13.db"
+os.environ["LLM_MODE"] = "tiruan"
+os.environ["LLM_DELAY_SECONDS"] = "0"
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app import ai
+from app.database import Base, engine
+from app.main import app
+
+Base.metadata.create_all(bind=engine)
+client = TestClient(app)
+
+PENGUMUMAN = (
+    "Praktikum Pengembangan Aplikasi Web dilaksanakan pada hari Rabu di laboratorium komputer. "
+    "Mahasiswa wajib membawa laptop dan mengumpulkan laporan sebelum kelas dimulai. "
+    "Asisten akan memeriksa repository serta dokumen yang telah diunggah."
+)
+
+
+@pytest.fixture(autouse=True)
+def bersihkan_pembatas(monkeypatch):
+    ai.reset_pembatas()
+    monkeypatch.setenv("LLM_MODE", "tiruan")
+    monkeypatch.setenv("RATE_LIMIT_PER_MINUTE", "5")
+    yield
+    ai.reset_pembatas()
+
+
+def test_ringkas_mode_tiruan():
+    respons = client.post("/ringkas", json={"teks": PENGUMUMAN})
+    assert respons.status_code == 200
+    data = respons.json()
+    assert 1 <= len(data["poin"]) <= 3
+    assert data["kategori"] == "akademik"
+    assert data["label"] == "Dibuat AI"
+
+
+def test_ringkas_teks_terlalu_pendek_422():
+    respons = client.post("/ringkas", json={"teks": "terlalu pendek"})
+    assert respons.status_code == 422
+    assert respons.json()["detail"][0]["loc"] == ["body", "teks"]
+
+
